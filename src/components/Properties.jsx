@@ -10,8 +10,17 @@ export default function Properties({ onViewAll, onSelectProperty }) {
   useEffect(() => {
     fetch(import.meta.env.VITE_API_URL)
       .then((res) => res.json())
-      .then((data) => setProperties(data.slice(0, 5)))
-      .catch((err) => console.error(err));
+      .then((data) => {
+        // ✅ Extrae el array de forma segura, ya sea array directo o paginado
+        const list = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.results)
+          ? data.results
+          : [];
+        
+        setProperties(list.slice(0, 5));
+      })
+      .catch((err) => console.error("Error al cargar propiedades destacadas:", err));
   }, []);
 
   const getBounds = () => {
