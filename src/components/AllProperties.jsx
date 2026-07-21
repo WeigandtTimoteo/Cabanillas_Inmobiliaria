@@ -24,10 +24,26 @@ export default function AllProperties({ onSelectProperty, onBack }) {
     if (filters.max_price) params.append("max_price", filters.max_price);
 
     fetch(`${import.meta.env.VITE_API_URL}?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => setProperties(data))
-      .catch((err) => console.error(err));
-  }, [search, filters]);
+    .then((res) => res.json())
+    .then((data) => {
+      // ✅ Si la API devuelve un array directo [...]
+      if (Array.isArray(data)) {
+        setProperties(data);
+      } 
+      // ✅ Si la API usa paginación de Django ({ results: [...] })
+      else if (data && Array.isArray(data.results)) {
+        setProperties(data.results);
+      } 
+      // 🛡️ Si devuelve cualquier otra cosa (error, null, etc.) resetea a lista vacía
+      else {
+        setProperties([]);
+      }
+    })
+    .catch((err) => {
+      console.error("Error al cargar propiedades:", err);
+      setProperties([]);
+    });
+}, [search, filters]);
 
   const handleFilterChange = (e) => {
     setFilters({
