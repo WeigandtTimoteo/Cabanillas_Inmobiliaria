@@ -2,15 +2,15 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import imgC1 from "../assets/pics/c1.jpg";
 import { COLORS } from "../constants/colors";
+import { API_PROPERTIES, whatsappLink } from "../config";
 
 export default function PropertyDetail({ id, onBack }) {
   const [property, setProperty] = useState(null);
   const [activeImage, setActiveImage] = useState("");
   const [copied, setCopied] = useState(false);
-  const phoneNumber = "5493513348375";
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}${id}/`)
+    fetch(`${API_PROPERTIES}${id}/`)
       .then((res) => res.json())
       .then((data) => {
         setProperty(data);
@@ -80,7 +80,7 @@ export default function PropertyDetail({ id, onBack }) {
 
   const opText = property.operation_type === "SALE" ? "Venta" : "Alquiler";
   const message = `Hola! Me interesa la propiedad en ${opText}: "${property.title}" ubicada en ${property.location} (${property.currency} ${Number(property.price).toLocaleString("es-AR")}). Mi consulta es la de la web:`;
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = whatsappLink(message);
 
   return (
     <section style={{ backgroundColor: COLORS.bg }} className="min-h-screen py-20 md:py-32 px-4 sm:px-8 md:px-16 w-full text-white">

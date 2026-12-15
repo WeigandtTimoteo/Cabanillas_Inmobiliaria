@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import Navbar from "./components/Navbar";
@@ -11,6 +11,7 @@ import AllProperties from "./components/AllProperties";
 import PropertyDetail from "./components/PropertyDetail";
 import OwnerForm from "./components/OwnerForm";
 import WhatsAppButton from "./components/WhatsAppButton";
+import AdminPanel from "./admin/AdminPanel";
 import { COLORS } from "./constants/colors";
 
 export default function App() {
@@ -68,6 +69,11 @@ export default function App() {
     exit: { opacity: 0, y: -12 },
     transition: { duration: 0.35, ease: [0.25, 1, 0.5, 1] }
   };
+
+  // Ruta del panel de control: /admin (no pasa por la web pública).
+  if (window.location.pathname.startsWith("/admin")) {
+    return <AdminPanel />;
+  }
 
   return (
     <div 

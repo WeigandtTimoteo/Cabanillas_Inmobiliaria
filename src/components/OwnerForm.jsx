@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { COLORS } from "../constants/colors";
+import { whatsappLink, gmailComposeLink } from "../config";
 
 export default function OwnerForm({ onBack }) {
   const [form, setForm] = useState({
@@ -12,36 +13,34 @@ export default function OwnerForm({ onBack }) {
     detalles: ""
   });
 
-  const targetNumber = "5493513348375";
-  const targetEmail = "cabanillasinmobiliaria@gmail.com";
 
   const buildTextMessage = () => {
     const operacionTexto = form.operacion === "Venta" ? "Venta" : "Alquiler";
     const detallesTexto = form.detalles.trim() ? form.detalles : "No especificados";
 
     return (
-      `¡Hola! ¿Cómo va? Me comunico desde la web porque quería consultarles para consignar una propiedad con ustedes.%0A%0A` +
-      `*Datos del inmueble:*%0A` +
-      `• *Propietario:* ${form.nombre}%0A` +
-      `• *Contacto:* ${form.contacto}%0A` +
-      `• *Operación:* ${operacionTexto}%0A` +
-      `• *Tipo:* ${form.tipo}%0A` +
-      `• *Ubicación:* ${form.ubicacion}%0A` +
-      `• *Detalles:* ${detallesTexto}%0A%0A` +
+      `¡Hola! ¿Cómo va? Me comunico desde la web porque quería consultarles para consignar una propiedad con ustedes.\n\n` +
+      `*Datos del inmueble:*\n` +
+      `• *Propietario:* ${form.nombre}\n` +
+      `• *Contacto:* ${form.contacto}\n` +
+      `• *Operación:* ${operacionTexto}\n` +
+      `• *Tipo:* ${form.tipo}\n` +
+      `• *Ubicación:* ${form.ubicacion}\n` +
+      `• *Detalles:* ${detallesTexto}\n\n` +
       `¡Quedo atento a su respuesta para que lo charlemos! Gracias.`
     );
   };
 
   const handleWhatsAppSend = (e) => {
     e.preventDefault();
-    const url = `https://wa.me/${targetNumber}?text=${buildTextMessage()}`;
+    const url = whatsappLink(buildTextMessage());
     window.open(url, "_blank");
   };
 
   const handleEmailSend = (e) => {
     e.preventDefault();
     const plainText = buildTextMessage().replace(/\*/g, "");
-    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${targetEmail}&su=Consulta%20Consignación%20-%20${form.nombre}&body=${plainText}`;
+    const url = gmailComposeLink({ subject: `Consulta Consignación - ${form.nombre}`, body: plainText });
     window.open(url, "_blank");
   };
 

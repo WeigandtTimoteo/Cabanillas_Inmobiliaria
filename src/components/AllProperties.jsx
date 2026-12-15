@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import imgC1 from "../assets/pics/c1.jpg";
 import { COLORS } from "../constants/colors";
+import { API_PROPERTIES } from "../config";
 
 export default function AllProperties({ onSelectProperty, onBack }) {
   const [properties, setProperties] = useState([]);
@@ -23,7 +24,7 @@ export default function AllProperties({ onSelectProperty, onBack }) {
     if (filters.min_price) params.append("min_price", filters.min_price);
     if (filters.max_price) params.append("max_price", filters.max_price);
 
-    fetch(`${import.meta.env.VITE_API_URL}?${params.toString()}`)
+    fetch(`${API_PROPERTIES}?${params.toString()}`)
     .then((res) => res.json())
     .then((data) => {
       // ✅ Si la API devuelve un array directo [...]

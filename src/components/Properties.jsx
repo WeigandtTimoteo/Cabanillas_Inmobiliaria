@@ -2,13 +2,21 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import imgC1 from "../assets/pics/c1.jpg";
 import { COLORS } from "../constants/colors";
+import { API_PROPERTIES } from "../config";
 
 export default function Properties({ onViewAll, onSelectProperty }) {
   const [properties, setProperties] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && window.innerWidth >= 768);
 
   useEffect(() => {
-    fetch(import.meta.env.VITE_API_URL)
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    fetch(API_PROPERTIES)
       .then((res) => res.json())
       .then((data) => {
         // ✅ Extrae el array de forma segura, ya sea array directo o paginado
@@ -18,13 +26,14 @@ export default function Properties({ onViewAll, onSelectProperty }) {
           ? data.results
           : [];
         
-        setProperties(list.slice(0, 5));
+        // Destacadas primero; el resto completa hasta 5.
+        const ordenadas = [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
+        setProperties(ordenadas.slice(0, 5));
       })
       .catch((err) => console.error("Error al cargar propiedades destacadas:", err));
   }, []);
 
   const getBounds = () => {
-    const isDesktop = window.innerWidth >= 768;
     const maxIndex = isDesktop ? properties.length - 3 : properties.length - 1;
     return { maxIndex: maxIndex > 0 ? maxIndex : 0 };
   };
@@ -108,7 +117,7 @@ export default function Properties({ onViewAll, onSelectProperty }) {
             onDragEnd={handleDragEnd}
             className="flex gap-6 cursor-grab active:cursor-grabbing transform-gpu"
             animate={{ 
-              x: window.innerWidth >= 768 ? `calc(-${currentIndex} * (33.3333% + 8px))` : `calc(-${currentIndex} * (83vw + 24px))` 
+              x: isDesktop ? `calc(-${currentIndex} * (33.3333% + 8px))` : `calc(-${currentIndex} * (83vw + 24px))` 
             }}
             transition={{ type: "spring", stiffness: 220, damping: 28 }}
           >

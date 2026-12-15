@@ -1,9 +1,8 @@
 import { motion } from "motion/react";
+import { whatsappLink } from "../config";
 
 export default function WhatsAppButton() {
-  const phoneNumber = "5493513348375"; 
-  const message = "Hola! Me comunico desde la web para realizar una consulta sobre las propiedades.";
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = whatsappLink("Hola! Me comunico desde la web para realizar una consulta sobre las propiedades.");
 
   return (
     <motion.a
